@@ -638,7 +638,7 @@ html.web #app{padding-top:calc(var(--tb) + 44px + env(safe-area-inset-top))}
 </div>
 
 <script>
-const BUILD = "version 1.1";
+const BUILD = "version 1.0";
 const $ = id => document.getElementById(id);
 let toastTimer = null;
 function hideToast() {
@@ -1121,7 +1121,20 @@ function itemV(k, id) {
     if (x.players && x.players.length) h += `<div class="gt">${LB(10)}</div>` + chips(x.players, "musicians");
     if (x.narrator) h += `<div class="gt">${LB(11)}</div>` + chips([x.narrator], "musicians");
     if (k === "events" || k === "instruments") { const r = DATA.recordings.filter(r => k === "events" ? r.evt === id : (r.inst || []).includes(id)); if (r.length) h += `<div class="gt">${LB(2)}</div>` + r.map(recRow).join(""); }
-    if (k === "events") { const ph = DATA.photos.filter(p => p.evt === id); if (ph.length) h += `<div class="gt">${LB(1)}</div><div class="pgrid">${ph.map(p => `<button data-go="item" data-k="photos" data-id="${p.id}"><img src="${p.file}" alt=""></button>`).join("")}</div>`; }
+    if (k === "events") {
+      const ph = DATA.photos.filter(p => p.evt === id);
+      if (ph.length) h += `<div class="gt">${LB(1)}</div><div class="pgrid">${ph.map(p => `<button data-go="item" data-k="photos" data-id="${p.id}"><img src="${p.file}" alt=""></button>`).join("")}</div>`;
+      const vv = (DATA.videos || []).filter(v => v.evt === id);
+      if (vv.length) h += `<div class="gt">${LB(3)}</div>` + vv.map(v => `<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:1.05rem">${esc(nm(v))}</h3>${videoBox(v)}</div>`).join("");
+    }
+    if (k === "history") {
+      const r = (DATA.recordings || []).filter(x => x.hist === id);
+      if (r.length) h += `<div class="gt">${LB(2)}</div>` + r.map(recRow).join("");
+      const ph = (DATA.photos || []).filter(p => p.hist === id);
+      if (ph.length) h += `<div class="gt">${LB(1)}</div><div class="pgrid">${ph.map(p => `<button data-go="item" data-k="photos" data-id="${p.id}"><img src="${p.file}" alt=""></button>`).join("")}</div>`;
+      const vv = (DATA.videos || []).filter(v => v.hist === id);
+      if (vv.length) h += `<div class="gt">${LB(3)}</div>` + vv.map(v => `<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:1.05rem">${esc(nm(v))}</h3>${videoBox(v)}</div>`).join("");
+    }
   }
   return h;
 }
@@ -1383,12 +1396,14 @@ async function buildData(sheets, files, trans) {
   const cover = (col, name) => (R.P.find(d => d[col] === name) || {}).id;
   const IMG = ["jpg", "jpeg", "png", "webp"], AUD = ["mp3", "m4a", "aac", "ogg", "wav"];
   const ent = (f) => f ? {file: f.path, f_: f} : {file: ""};
-  const photos = R.P.map(d => ({id: d.id, name: d._n, year: d["Έτος"], place: d["Τόπος"], src: d["Φωτογράφος / πηγή"], ...ent(find("img", d.id, IMG)), musicians: mus(d), evt: one(d, "Εκδήλωση", "E")}));
-  const recs = R.A.map(d => ({id: d.id, title: d._n, year: d["Έτος"], place: d["Τόπος"], musicians: mus(d), inst: ids(d, ["Όργανο"], "O"), evt: one(d, "Εκδήλωση", "E"), ...ent(find("audio", d.id, AUD))}));
+  // Σύνδεση media με Ιστορική διαδρομή (στήλη «Ιστορική διαδρομή» στα φύλλα Φωτογραφίες / Ηχογραφήσεις / Βίντεο)
+  const histLink = d => one(d, "Ιστορική διαδρομή", "H") || one(d, "Ιστορία", "H") || one(d, "Αφορά ιστορική διαδρομή", "H");
+  const photos = R.P.map(d => ({id: d.id, name: d._n, year: d["Έτος"], place: d["Τόπος"], src: d["Φωτογράφος / πηγή"], ...ent(find("img", d.id, IMG)), musicians: mus(d), evt: one(d, "Εκδήλωση", "E"), hist: histLink(d)}));
+  const recs = R.A.map(d => ({id: d.id, title: d._n, year: d["Έτος"], place: d["Τόπος"], musicians: mus(d), inst: ids(d, ["Όργανο"], "O"), evt: one(d, "Εκδήλωση", "E"), hist: histLink(d), ...ent(find("audio", d.id, AUD))}));
   const YT = "Σύνδεσμος YouTube (για ίντερνετ και κινητά)";
-  const vids = R.V.map(d => { const f = find("video", d.id, ["mp4"], false); if (!f && !d[YT]) { const vm = `${d.id}: το βίντεο «${d._n}» δεν έχει ούτε αρχείο mp4 ούτε σύνδεσμο YouTube.`; if (files.size === 0) note.push(vm); else err.push(vm); } if (f && f.size > 25 * 1048576) note.push(`ℹ Το βίντεο ${d.id} έχει ${(f.size / 1048576).toFixed(0)} MB: δεν ανεβαίνει στο GitHub (όριο 25 MB), μόνο στο πακέτο για tablet.`); return {id: d.id, title: d._n, link: d[YT], musicians: mus(d), cover: cover("Εξώφυλλο βίντεο", d._n), ...ent(f)}; });
+  const vids = R.V.map(d => { const f = find("video", d.id, ["mp4"], false); if (!f && !d[YT]) { const vm = `${d.id}: το βίντεο «${d._n}» δεν έχει ούτε αρχείο mp4 ούτε σύνδεσμο YouTube.`; if (files.size === 0) note.push(vm); else err.push(vm); } if (f && f.size > 25 * 1048576) note.push(`ℹ Το βίντεο ${d.id} έχει ${(f.size / 1048576).toFixed(0)} MB: δεν ανεβαίνει στο GitHub (όριο 25 MB), μόνο στο πακέτο για tablet.`); return {id: d.id, title: d._n, link: d[YT], musicians: mus(d), evt: one(d, "Εκδήλωση", "E"), hist: histLink(d), cover: cover("Εξώφυλλο βίντεο", d._n), ...ent(f)}; });
   const events = R.E.map(d => ({id: d.id, title: d._n, date: d["Ημερομηνία / περίοδος"], place: d["Τόπος"], text: d["Περιγραφή"], musicians: mus(d), cover: cover("Φωτογραφία εκδήλωσης", d._n)}));
-  const hist = R.H.map(d => ({id: d.id, title: d._n, period: d["Περίοδος (π.χ. 1900–1930)"], text: d["Κείμενο"], musicians: mus(d)}));
+  const hist = R.H.map(d => ({id: d.id, title: d._n, period: d["Περίοδος (π.χ. 1900–1930)"], text: d["Κείμενο"], musicians: mus(d), cover: cover("Φωτογραφία ιστορικής διαδρομής", d._n) || cover("Εξώφυλλο ιστορικής διαδρομής", d._n)}));
   const tes = R.T.map(d => ({id: d.id, title: d._n, narrator: one(d, "Αφηγητής", "M"), when: d["Ημερομηνία καταγραφής"], text: d["Κείμενο της μαρτυρίας"], musicians: mus(d)}));
   const newg = R.N.map(d => ({id: d.id, title: d._n, text: d["Περιγραφή"], musicians: mus(d)}));
   const musicians = R.M.map(d => {
