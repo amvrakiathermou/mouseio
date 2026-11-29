@@ -219,6 +219,70 @@ footer{padding:10px 20px 20px;font:14px system-ui,sans-serif;color:var(--mute)}
 .chip{display:inline-block;border:1.5px solid var(--br);border-radius:999px;padding:6px 14px;margin:4px 6px 4px 0;background:transparent;color:var(--ink);font:15px system-ui,sans-serif;cursor:pointer}
 .acts{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:12px;margin-top:14px}.acts .btn{text-align:start}
 .btn.gold{background:var(--br);color:#2a2110}
+
+/* ===== Κάρτα μουσικού: λευκό πλαίσιο + αρχεία ===== */
+.mcard{
+  background:#fff;color:#1a2a27;
+  border-radius:14px;padding:16px;
+  box-shadow:0 6px 22px rgba(0,0,0,.28),0 1px 0 rgba(255,255,255,.06);
+  margin:0 0 18px;display:flex;gap:16px;align-items:flex-start;
+}
+.mcard-photo{
+  flex:0 0 auto;width:min(128px,34vw);aspect-ratio:3/4;
+  object-fit:cover;object-position:50% 20%;
+  border-radius:10px;background:#e8e2d4;display:block;
+}
+.mcard-body{flex:1;min-width:0}
+.mcard-body h1{
+  margin:0 0 4px;font-size:clamp(1.25rem,4.6vw,1.75rem);
+  line-height:1.2;color:#1a2a27;font-weight:700;
+}
+.mcard-meta{margin:0 0 8px;font:14px/1.4 system-ui,sans-serif;color:#5a6a66}
+.mcard .chip{
+  border-color:#c49a3c;color:#2a2110;background:rgba(210,168,76,.12);
+  font-size:13px;padding:4px 12px;margin:0 6px 8px 0;
+}
+.mcard-tag{margin:6px 0 0;font:15px/1.45 system-ui,sans-serif;color:#2b2418}
+.mcard-groups{margin:8px 0 0;font:13px/1.4 system-ui,sans-serif;color:#6a7a76}
+.arch-title{
+  text-align:center;margin:6px 0 12px;
+  font:600 11px/1.3 system-ui,sans-serif;
+  letter-spacing:.14em;text-transform:uppercase;color:var(--brass);
+}
+.arch-grid{
+  display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 8px;
+}
+.arch-btn{
+  display:flex;align-items:center;justify-content:flex-start;gap:10px;
+  width:100%;min-height:52px;padding:12px 14px;
+  border:0;border-radius:10px;cursor:pointer;
+  background:#f3efe4;color:#1a2a27;
+  font:600 15px/1.25 system-ui,sans-serif;text-align:start;
+  box-shadow:0 3px 10px rgba(0,0,0,.18);
+  -webkit-tap-highlight-color:transparent;
+}
+.arch-btn:active{background:#e8e0cc;transform:translateY(1px);box-shadow:0 1px 4px rgba(0,0,0,.14)}
+.arch-btn.gold{
+  background:var(--brass);color:#2a2110;
+  box-shadow:0 3px 12px rgba(210,168,76,.35);
+}
+.arch-btn.gold:active{background:#c49a3c}
+.arch-btn .ic{font-size:1.15em;flex:none;line-height:1}
+.arch-btn span{flex:1;min-width:0}
+@media (max-width:380px){
+  .mcard{flex-direction:column;align-items:center;text-align:center}
+  .mcard-photo{width:min(140px,48vw)}
+  .mcard-body{width:100%}
+  .mcard .chip{margin-inline:3px}
+  .arch-btn{font-size:14px;padding:11px 12px;min-height:48px;gap:8px}
+}
+@media (min-width:700px){
+  .mcard{padding:20px 22px;gap:22px}
+  .mcard-photo{width:160px}
+  .mcard-body h1{font-size:1.85rem}
+  .arch-grid{gap:12px;max-width:720px;margin-left:auto;margin-right:auto}
+  .arch-btn{min-height:56px;font-size:16px;padding:14px 16px}
+}
 .paper{background:var(--paper);color:var(--tx);border-radius:14px;padding:26px 30px;font-size:1.25rem;line-height:1.7}
 .paper blockquote{border-inline-start:4px solid var(--br);margin:0 0 18px;padding-inline-start:16px;font-style:italic}
 .rec{display:flex;gap:14px;align-items:center;background:var(--pn);border-radius:12px;padding:12px 14px;margin-bottom:10px}
@@ -641,7 +705,7 @@ html.web #app{padding-top:calc(var(--tb) + 44px + env(safe-area-inset-top))}
 </div>
 
 <script>
-const BUILD = "version 1.1";
+const BUILD = "version 1.2";
 const $ = id => document.getElementById(id);
 let toastTimer = null;
 function hideToast() {
@@ -809,6 +873,7 @@ const SEC = [{k:"musicians",g:0,i:"👥"},{k:"families",g:0,i:"🏠"},{k:"testim
 const CATT = {el:"Έγχορδα|Πνευστά|Κρουστά|Άλλο",en:"Strings|Wind|Percussion|Other",fr:"Cordes|Vents|Percussions|Autre",de:"Saiteninstrumente|Blasinstrumente|Schlaginstrumente|Andere",it:"Corde|Fiati|Percussioni|Altro",es:"Cuerdas|Viento|Percusión|Otros",ru:"Струнные|Духовые|Ударные|Другое",zh:"弦乐器|管乐器|打击乐器|其他",ar:"الآلات الوترية|آلات النفخ|آلات الإيقاع|أخرى",ja:"弦楽器|管楽器|打楽器|その他"};
 const catName = c => { const i = ["Έγχορδα","Πνευστά","Κρουστά","Άλλο"].indexOf(c); return i < 0 ? c : (CATT[lang] || CATT.el).split("|")[i]; };
 const WEBT = {el:"Έκδοση web",en:"Web version",fr:"Version web",de:"Web-Version",it:"Versione web",es:"Versión web",ru:"Веб-версия",zh:"网页版",ar:"نسخة الويب",ja:"Web版"};
+const ARCHT = {el:"ΑΡΧΕΙΑ ΜΟΥΣΙΚΟΥ",en:"MUSICIAN ARCHIVES",fr:"ARCHIVES DU MUSICIEN",de:"MUSIKER-ARCHIV",it:"ARCHIVIO MUSICISTA",es:"ARCHIVO DEL MÚSICO",ru:"АРХИВ МУЗЫКАНТА",zh:"音乐家档案",ar:"أرشيف الموسيقي",ja:"音楽家アーカイブ"};
 const secT = k => (SECT[lang] || SECT.el).split("|")[SEC.findIndex(s => s.k === k)];
 
 function exitApplication() {
@@ -1113,8 +1178,17 @@ function recRow(r) { return `<div class="rec"><button class="play" data-play="${
 function itemV(k, id) {
   const x = by(k, id); if (!x) return ""; let h = "";
   if (k === "musicians") {
-    h = `<div class="hero"><img src="${pimg(x.photo)}" alt=""><div style="flex:1;min-width:230px"><h1>${esc(nm(x))}</h1><div class="sub">${years(x)}${x.origin ? " · " + esc(g(x, "origin")) : ""}</div><div style="margin:8px 0">${chips(x.inst, "instruments")}</div><p>${esc(g(x, "tag") || "")}</p>${x.groups ? `<div class="sub">${LB(7)}: ${esc(g(x, "groups"))}</div>` : ""}</div></div>
-    <div class="acts"><button class="btn gold" data-go="sub" data-id="${id}" data-v="bio">📖 ${LB(0)}</button>${cnt(x.photos, "🖼 " + LB(1), "photos", id)}${cnt(x.recs, "🎧 " + LB(2), "recs", id)}${cnt(x.vids, "🎬 " + LB(3), "vids", id)}${cnt(x.events, "📅 " + LB(4), "events", id)}${cnt(x.tes, "🎙 " + LB(5), "tes", id)}${cnt(x.collab, "🤝 " + LB(6), "collab", id)}${x.fam && by("families", x.fam) ? `<button class="btn" data-go="item" data-k="families" data-id="${x.fam}">🏠 ${esc(nm(by("families", x.fam)))}</button>` : ""}</div>`;
+    const photo = pimg(x.photo);
+    const meta = years(x) + (x.origin ? " · " + esc(g(x, "origin")) : "");
+    const instChips = chips(x.inst, "instruments");
+    const tag = esc(g(x, "tag") || "");
+    const groups = x.groups ? `<div class="mcard-groups">${esc(LB(7))}: ${esc(g(x, "groups"))}</div>` : "";
+    const abtn = (cls, icon, label, attrs) => `<button class="arch-btn${cls ? " " + cls : ""}" ${attrs}><span class="ic">${icon}</span><span>${label}</span></button>`;
+    const acnt = (arr, icon, label, v) => arr && arr.length ? abtn("", icon, `${label} (${arr.length})`, `data-go="sub" data-id="${id}" data-v="${v}"`) : "";
+    const famBtn = x.fam && by("families", x.fam) ? abtn("", "🏠", esc(nm(by("families", x.fam))), `data-go="item" data-k="families" data-id="${x.fam}"`) : "";
+    h = `<div class="mcard">${photo ? `<img class="mcard-photo" src="${photo}" alt="">` : ""}<div class="mcard-body"><h1>${esc(nm(x))}</h1><div class="mcard-meta">${meta}</div>${instChips ? `<div>${instChips}</div>` : ""}${tag ? `<p class="mcard-tag">${tag}</p>` : ""}${groups}</div></div>
+    <div class="arch-title">${esc(ARCHT[lang] || ARCHT.el)}</div>
+    <div class="arch-grid">${abtn("gold", "📖", LB(0), `data-go="sub" data-id="${id}" data-v="bio"`)}${acnt(x.photos, "🖼", LB(1), "photos")}${acnt(x.recs, "🎧", LB(2), "recs")}${acnt(x.vids, "🎬", LB(3), "vids")}${acnt(x.events, "📅", LB(4), "events")}${acnt(x.tes, "🎙", LB(5), "tes")}${acnt(x.collab, "🤝", LB(6), "collab")}${famBtn}</div>`;
   } else if (k === "photos") h = `<img class="vid" src="${x.file}" alt=""><h2>${esc(nm(x))}</h2><div class="sub">${esc([x.year, x.place, x.src].filter(Boolean).join(" · "))}</div><div style="margin-top:8px">${chips(x.musicians, "musicians")}</div>`;
   else if (k === "videos") h = `<h2>${esc(nm(x))}</h2>` + videoBox(x) + `<div style="margin-top:10px">${chips(x.musicians, "musicians")}</div>`;
   else {
