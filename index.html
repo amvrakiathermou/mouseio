@@ -234,9 +234,17 @@ footer{padding:10px 20px 20px;font:14px system-ui,sans-serif;color:var(--mute)}
 }
 .mcard-body{flex:1;min-width:0}
 .mcard-body h1{
-  margin:0 0 4px;font-size:clamp(1.25rem,4.6vw,1.75rem);
-  line-height:1.2;color:#1a2a27;font-weight:700;
+  margin:0 0 4px;font-size:clamp(1.05rem,4.2vw,1.75rem);
+  line-height:1.22;color:#1a2a27;font-weight:700;
+  display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;
+  overflow:hidden;word-break:break-word;max-height:2.55em;
 }
+.lrow .ic, .tile .ic, .mcard-icon, .inst-ic{
+  display:flex;align-items:center;justify-content:center;
+  background:rgba(210,168,76,.12);border-radius:10px;color:var(--brass);
+}
+.lrow .ic{width:80px;height:80px;font-size:2.1rem;flex:none}
+.inst-ic{width:80px;height:80px;font-size:2.1rem;flex:none}
 .mcard-meta{margin:0 0 8px;font:14px/1.4 system-ui,sans-serif;color:#5a6a66}
 .mcard .chip{
   border-color:#c49a3c;color:#2a2110;background:rgba(210,168,76,.12);
@@ -711,7 +719,7 @@ html.web #app{padding-top:calc(var(--tb) + 44px + env(safe-area-inset-top))}
 </div>
 
 <script>
-const BUILD = "version 1.1";
+const BUILD = "version 1.3";
 const $ = id => document.getElementById(id);
 let toastTimer = null;
 function hideToast() {
@@ -878,6 +886,23 @@ const LB = i => (LBL[lang] || LBL.el).split("|")[i];
 const SEC = [{k:"musicians",g:0,i:"👥"},{k:"families",g:0,i:"🏠"},{k:"testimonies",g:0,i:"🎙"},{k:"newgen",g:0,i:"🎓"},{k:"instruments",g:1,i:"🎻"},{k:"recordings",g:1,i:"🎧"},{k:"videos",g:1,i:"🎬"},{k:"photos",g:2,i:"🖼"},{k:"events",g:2,i:"📅"},{k:"history",g:2,i:"🏛"}];
 const CATT = {el:"Έγχορδα|Πνευστά|Κρουστά|Άλλο",en:"Strings|Wind|Percussion|Other",fr:"Cordes|Vents|Percussions|Autre",de:"Saiteninstrumente|Blasinstrumente|Schlaginstrumente|Andere",it:"Corde|Fiati|Percussioni|Altro",es:"Cuerdas|Viento|Percusión|Otros",ru:"Струнные|Духовые|Ударные|Другое",zh:"弦乐器|管乐器|打击乐器|其他",ar:"الآلات الوترية|آلات النفخ|آلات الإيقاع|أخرى",ja:"弦楽器|管楽器|打楽器|その他"};
 const catName = c => { const i = ["Έγχορδα","Πνευστά","Κρουστά","Άλλο"].indexOf(c); return i < 0 ? c : (CATT[lang] || CATT.el).split("|")[i]; };
+/* Εικονίδιο οργάνου ανά όνομα / κατηγορία — χωρίς φωτογραφία */
+const instIcon = (name, cat) => {
+  const n = String(name || "").toLowerCase();
+  if (/κλαρίν|clarinet|klarinette|clarinette|clarinetto/.test(n)) return "🎷";
+  if (/βιολ|βιόλ|violin|violine|violon|violino/.test(n)) return "🎻";
+  if (/κιθάρ|κιταρ|guitar|gitarre|guitare|chitarra/.test(n)) return "🎸";
+  if (/λαούτ|λαουτ|ούτ|oud|lute|laute|liuto|luth/.test(n)) return "🪕";
+  if (/φλογέρ|φλάουτ|flute|flöte|flûte|flauto|αυλ/.test(n)) return "🪈";
+  if (/ντέφ|ντεφ|νταούλ|τύμπαν|def|tambour|drum|percussion|κρουστ/.test(n)) return "🥁";
+  if (/τρομπ|trumpet|trompete|trompette|tromba|κόρν|horn/.test(n)) return "🎺";
+  if (/πιάνο|piano|πλήκτρ|accordion|ακορντεόν|harmon/.test(n)) return "🎹";
+  if (/σαντούρ|κανον|κανόν|zither|harp|άρπ/.test(n)) return "🎼";
+  if (cat === "Έγχορδα" || /string|corde|saiten|cuerda|струн|弦/.test(String(cat||""))) return "🎻";
+  if (cat === "Πνευστά" || /wind|vent|blas|viento|духо|管/.test(String(cat||""))) return "🎷";
+  if (cat === "Κρουστά" || /percuss|schlag|удар|打击/.test(String(cat||""))) return "🥁";
+  return "🎵";
+};
 const WEBT = {el:"Έκδοση web",en:"Web version",fr:"Version web",de:"Web-Version",it:"Versione web",es:"Versión web",ru:"Веб-версия",zh:"网页版",ar:"نسخة الويب",ja:"Web版"};
 const ARCHT = {
   musicians:{el:"Αρχεία μουσικού",en:"Musician archives",fr:"Archives du musicien",de:"Musiker-Archiv",it:"Archivio musicista",es:"Archivo del músico",ru:"Архив музыканта",zh:"音乐家档案",ar:"أرشيف الموسيقي",ja:"音楽家のアーカイブ"},
@@ -1181,6 +1206,30 @@ function renderApp() {
   else if (s.v === "item") h = itemV(s.k, s.id);
   else if (s.v === "sub") h = subV(s.id, s.sv);
   $("view").innerHTML = h;
+  // Αυτόματη προσαρμογή μεγέθους τίτλου κάρτας (μέχρι 2 γραμμές)
+  requestAnimationFrame(() => {
+    document.querySelectorAll(".mcard-body h1").forEach(el => {
+      el.style.fontSize = "";
+      el.style.display = "block";
+      el.style.webkitLineClamp = "unset";
+      el.style.maxHeight = "none";
+      el.style.overflow = "hidden";
+      let size = parseFloat(getComputedStyle(el).fontSize) || 22;
+      const min = 13, lh = 1.22;
+      let guard = 40;
+      while (guard-- > 0 && size > min) {
+        const maxH = size * lh * 2 + 1;
+        el.style.fontSize = size + "px";
+        el.style.lineHeight = String(lh);
+        if (el.scrollHeight <= maxH + 1) break;
+        size -= 0.6;
+      }
+      el.style.display = "-webkit-box";
+      el.style.webkitBoxOrient = "vertical";
+      el.style.webkitLineClamp = "2";
+      el.style.maxHeight = "";
+    });
+  });
 }
 function listV(k) {
   const a = DATA[k] || []; let h = `<h2>${secT(k)}</h2>`;
@@ -1189,7 +1238,21 @@ function listV(k) {
   if (k === "photos") return h + `<div class="pgrid">` + a.map(p => `<button data-go="item" data-k="photos" data-id="${p.id}" aria-label="${esc(nm(p))}"><img src="${p.file}" alt="${esc(nm(p))}"></button>`).join("") + `</div>`;
   const ic = SEC.find(x => x.k === k).i, search = a.length > 8 ? `<input id="q" type="search" placeholder="${LB(14)}">` : "";
   if (["history", "testimonies", "events", "newgen"].includes(k)) return h + search + `<div id="rows">` + a.map(x => `<button class="tile" style="margin-bottom:10px" data-go="item" data-k="${k}" data-id="${x.id}"><span><b>${esc(nm(x))}</b><small>${esc(x.period || x.date || x.when || "")}</small></span></button>`).join("") + `</div>`;
-  const row = x => { const src = x.file || pimg(x.cover || x.photo); const sb = k === "musicians" ? `${years(x)}<br>${esc((x.inst || []).map(i => nm(by("instruments", i))).join(", "))}` : esc(catName(x.cat) || x.date || ""); return `<button class="lrow" data-go="item" data-k="${k}" data-id="${x.id}">${src ? `<img src="${src}" alt="">` : `<span class="ic" style="width:80px;text-align:center;font-size:2rem">${ic}</span>`}<span><b>${esc(nm(x))}</b><span class="sub">${sb}</span></span></button>`; };
+  const row = x => {
+    const sb = k === "musicians"
+      ? `${years(x)}<br>${esc((x.inst || []).map(i => nm(by("instruments", i))).join(", "))}`
+      : esc(catName(x.cat) || x.date || "");
+    let thumb;
+    if (k === "instruments") {
+      thumb = `<span class="ic inst-ic" aria-hidden="true">${instIcon(nm(x), x.cat)}</span>`;
+    } else {
+      const src = x.file || pimg(x.cover || x.photo);
+      thumb = src
+        ? `<img src="${src}" alt="">`
+        : `<span class="ic" style="width:80px;height:80px;text-align:center;font-size:2rem">${ic}</span>`;
+    }
+    return `<button class="lrow" data-go="item" data-k="${k}" data-id="${x.id}">${thumb}<span><b>${esc(nm(x))}</b><span class="sub">${sb}</span></span></button>`;
+  };
   return h + search + `<div class="lgrid" id="rows">` + a.map(row).join("") + `</div><p class="sub" id="nores" hidden>${LB(15)}</p>`;
 }
 function recRow(r) { return `<div class="rec"><button class="play" data-play="${r.id}" aria-pressed="${playId === r.id}">${playId === r.id ? "❚❚" : "▶"}</button><div style="flex:1"><b>${esc(nm(r))}</b><div class="sub">${esc(r.year || "")} ${esc(r.place || "")}</div><div>${chips(r.musicians, "musicians")}</div></div></div>`; }
@@ -1264,13 +1327,13 @@ function itemV(k, id) {
   }
 
   if (k === "instruments") {
-    const cover = pimg(x.cover);
     const meta = esc(catName(x.cat) || "");
     const players = x.players || [];
     const playBtns = players.filter(i => by("musicians", i)).map(i => goItem("👤", esc(nm(by("musicians", i))), "musicians", i));
     const recs = (DATA.recordings || []).filter(r => (r.inst || []).includes(id));
     const recBtns = recs.length ? [abtn("", "🎧", `${LB(2)} (${recs.length})`, `data-go="list" data-k="recordings"`)] : [];
-    return mcard(cover, "🎻", esc(nm(x)), meta, "") +
+    // Χωρίς φωτογραφία: εικονίδιο ανά όργανο
+    return mcard("", instIcon(nm(x), x.cat), esc(nm(x)), meta, "") +
       textBlock(g(x, "text")) +
       archBlock([...playBtns, ...recBtns]);
   }
