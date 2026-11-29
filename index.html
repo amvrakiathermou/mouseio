@@ -245,9 +245,15 @@ footer{padding:10px 20px 20px;font:14px system-ui,sans-serif;color:var(--mute)}
 .mcard-tag{margin:6px 0 0;font:15px/1.45 system-ui,sans-serif;color:#2b2418}
 .mcard-groups{margin:8px 0 0;font:13px/1.4 system-ui,sans-serif;color:#6a7a76}
 .arch-title{
-  text-align:center;margin:6px 0 12px;
-  font:600 11px/1.3 system-ui,sans-serif;
-  letter-spacing:.14em;text-transform:uppercase;color:var(--brass);
+  text-align:center;margin:8px 0 12px;
+  font:600 13px/1.35 system-ui,sans-serif;
+  letter-spacing:.04em;color:var(--brass);
+}
+.mcard-icon{
+  flex:0 0 auto;width:min(96px,28vw);aspect-ratio:1;
+  border-radius:12px;background:#e8e2d4;color:#1a2a27;
+  display:flex;align-items:center;justify-content:center;
+  font-size:clamp(2rem,8vw,2.8rem);line-height:1;
 }
 .arch-grid{
   display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 8px;
@@ -705,7 +711,7 @@ html.web #app{padding-top:calc(var(--tb) + 44px + env(safe-area-inset-top))}
 </div>
 
 <script>
-const BUILD = "version 1.2";
+const BUILD = "version 1.1";
 const $ = id => document.getElementById(id);
 let toastTimer = null;
 function hideToast() {
@@ -873,7 +879,19 @@ const SEC = [{k:"musicians",g:0,i:"👥"},{k:"families",g:0,i:"🏠"},{k:"testim
 const CATT = {el:"Έγχορδα|Πνευστά|Κρουστά|Άλλο",en:"Strings|Wind|Percussion|Other",fr:"Cordes|Vents|Percussions|Autre",de:"Saiteninstrumente|Blasinstrumente|Schlaginstrumente|Andere",it:"Corde|Fiati|Percussioni|Altro",es:"Cuerdas|Viento|Percusión|Otros",ru:"Струнные|Духовые|Ударные|Другое",zh:"弦乐器|管乐器|打击乐器|其他",ar:"الآلات الوترية|آلات النفخ|آلات الإيقاع|أخرى",ja:"弦楽器|管楽器|打楽器|その他"};
 const catName = c => { const i = ["Έγχορδα","Πνευστά","Κρουστά","Άλλο"].indexOf(c); return i < 0 ? c : (CATT[lang] || CATT.el).split("|")[i]; };
 const WEBT = {el:"Έκδοση web",en:"Web version",fr:"Version web",de:"Web-Version",it:"Versione web",es:"Versión web",ru:"Веб-версия",zh:"网页版",ar:"نسخة الويب",ja:"Web版"};
-const ARCHT = {el:"ΑΡΧΕΙΑ ΜΟΥΣΙΚΟΥ",en:"MUSICIAN ARCHIVES",fr:"ARCHIVES DU MUSICIEN",de:"MUSIKER-ARCHIV",it:"ARCHIVIO MUSICISTA",es:"ARCHIVO DEL MÚSICO",ru:"АРХИВ МУЗЫКАНТА",zh:"音乐家档案",ar:"أرشيف الموسيقي",ja:"音楽家アーカイブ"};
+const ARCHT = {
+  musicians:{el:"Αρχεία μουσικού",en:"Musician archives",fr:"Archives du musicien",de:"Musiker-Archiv",it:"Archivio musicista",es:"Archivo del músico",ru:"Архив музыканта",zh:"音乐家档案",ar:"أرشيف الموسيقي",ja:"音楽家のアーカイブ"},
+  families:{el:"Αρχεία οικογένειας",en:"Family archives",fr:"Archives de la famille",de:"Familien-Archiv",it:"Archivio famiglia",es:"Archivo de la familia",ru:"Архив семьи",zh:"家族档案",ar:"أرشيف العائلة",ja:"家族のアーカイブ"},
+  instruments:{el:"Αρχεία οργάνου",en:"Instrument archives",fr:"Archives de l’instrument",de:"Instrumenten-Archiv",it:"Archivio strumento",es:"Archivo del instrumento",ru:"Архив инструмента",zh:"乐器档案",ar:"أرشيف الآلة",ja:"楽器のアーカイブ"},
+  events:{el:"Αρχεία εκδήλωσης",en:"Event archives",fr:"Archives de l’événement",de:"Veranstaltungs-Archiv",it:"Archivio evento",es:"Archivo del evento",ru:"Архив события",zh:"活动档案",ar:"أرشيف الفعالية",ja:"行事のアーカイブ"},
+  history:{el:"Αρχεία διαδρομής",en:"Timeline archives",fr:"Archives du parcours",de:"Zeitstrahl-Archiv",it:"Archivio percorso",es:"Archivo del recorrido",ru:"Архив маршрута",zh:"历程档案",ar:"أرشيف المسار",ja:"歴史のアーカイブ"},
+  testimonies:{el:"Σχετικό υλικό",en:"Related material",fr:"Matériel associé",de:"Zugehöriges Material",it:"Materiale correlato",es:"Material relacionado",ru:"Связанные материалы",zh:"相关资料",ar:"مواد ذات صلة",ja:"関連資料"},
+  newgen:{el:"Σχετικό υλικό",en:"Related material",fr:"Matériel associé",de:"Zugehöriges Material",it:"Materiale correlato",es:"Material relacionado",ru:"Связанные материалы",zh:"相关资料",ar:"مواد ذات صلة",ja:"関連資料"},
+  photos:{el:"Σχετικοί μουσικοί",en:"Related musicians",fr:"Musiciens associés",de:"Zugehörige Musiker",it:"Musicisti correlati",es:"Músicos relacionados",ru:"Связанные музыканты",zh:"相关音乐家",ar:"موسيقيون ذوو صلة",ja:"関連する音楽家"},
+  videos:{el:"Σχετικοί μουσικοί",en:"Related musicians",fr:"Musiciens associés",de:"Zugehörige Musiker",it:"Musicisti correlati",es:"Músicos relacionados",ru:"Связанные музыканты",zh:"相关音乐家",ar:"موسيقيون ذوو صلة",ja:"関連する音楽家"},
+  recordings:{el:"Σχετικοί μουσικοί",en:"Related musicians",fr:"Musiciens associés",de:"Zugehörige Musiker",it:"Musicisti correlati",es:"Músicos relacionados",ru:"Связанные музыканты",zh:"相关音乐家",ar:"موسيقيون ذوو صلة",ja:"関連する音楽家"}
+};
+const archTitle = k => { const t = ARCHT[k]; return (t && (t[lang] || t.el)) || (ARCHT.musicians[lang] || ARCHT.musicians.el); };
 const secT = k => (SECT[lang] || SECT.el).split("|")[SEC.findIndex(s => s.k === k)];
 
 function exitApplication() {
@@ -1176,44 +1194,147 @@ function listV(k) {
 }
 function recRow(r) { return `<div class="rec"><button class="play" data-play="${r.id}" aria-pressed="${playId === r.id}">${playId === r.id ? "❚❚" : "▶"}</button><div style="flex:1"><b>${esc(nm(r))}</b><div class="sub">${esc(r.year || "")} ${esc(r.place || "")}</div><div>${chips(r.musicians, "musicians")}</div></div></div>`; }
 function itemV(k, id) {
-  const x = by(k, id); if (!x) return ""; let h = "";
+  const x = by(k, id); if (!x) return "";
+  const abtn = (cls, icon, label, attrs) => `<button class="arch-btn${cls ? " " + cls : ""}" ${attrs}><span class="ic">${icon}</span><span>${label}</span></button>`;
+  const acnt = (arr, icon, label, v) => arr && arr.length ? abtn("", icon, `${label} (${arr.length})`, `data-go="sub" data-id="${id}" data-v="${v}"`) : "";
+  const goItem = (icon, label, kk, iid) => abtn("", icon, label, `data-go="item" data-k="${kk}" data-id="${iid}"`);
+  const mcard = (img, icon, title, meta, bodyHtml) => {
+    const left = img
+      ? `<img class="mcard-photo" src="${img}" alt="">`
+      : (icon ? `<div class="mcard-icon" aria-hidden="true">${icon}</div>` : "");
+    return `<div class="mcard">${left}<div class="mcard-body"><h1>${title}</h1>${meta ? `<div class="mcard-meta">${meta}</div>` : ""}${bodyHtml || ""}</div></div>`;
+  };
+  const archBlock = (btns) => {
+    const b = (btns || []).filter(Boolean).join("");
+    return b ? `<div class="arch-title">${esc(archTitle(k))}</div><div class="arch-grid">${b}</div>` : "";
+  };
+  const textBlock = t => t ? `<div class="paper" style="font-size:1.1rem;margin:12px 0">${esc(t).split("\n").filter(Boolean).map(p => `<p style="margin:0 0 .7em">${p}</p>`).join("")}</div>` : "";
+
   if (k === "musicians") {
     const photo = pimg(x.photo);
     const meta = years(x) + (x.origin ? " · " + esc(g(x, "origin")) : "");
     const instChips = chips(x.inst, "instruments");
     const tag = esc(g(x, "tag") || "");
     const groups = x.groups ? `<div class="mcard-groups">${esc(LB(7))}: ${esc(g(x, "groups"))}</div>` : "";
-    const abtn = (cls, icon, label, attrs) => `<button class="arch-btn${cls ? " " + cls : ""}" ${attrs}><span class="ic">${icon}</span><span>${label}</span></button>`;
-    const acnt = (arr, icon, label, v) => arr && arr.length ? abtn("", icon, `${label} (${arr.length})`, `data-go="sub" data-id="${id}" data-v="${v}"`) : "";
-    const famBtn = x.fam && by("families", x.fam) ? abtn("", "🏠", esc(nm(by("families", x.fam))), `data-go="item" data-k="families" data-id="${x.fam}"`) : "";
-    h = `<div class="mcard">${photo ? `<img class="mcard-photo" src="${photo}" alt="">` : ""}<div class="mcard-body"><h1>${esc(nm(x))}</h1><div class="mcard-meta">${meta}</div>${instChips ? `<div>${instChips}</div>` : ""}${tag ? `<p class="mcard-tag">${tag}</p>` : ""}${groups}</div></div>
-    <div class="arch-title">${esc(ARCHT[lang] || ARCHT.el)}</div>
-    <div class="arch-grid">${abtn("gold", "📖", LB(0), `data-go="sub" data-id="${id}" data-v="bio"`)}${acnt(x.photos, "🖼", LB(1), "photos")}${acnt(x.recs, "🎧", LB(2), "recs")}${acnt(x.vids, "🎬", LB(3), "vids")}${acnt(x.events, "📅", LB(4), "events")}${acnt(x.tes, "🎙", LB(5), "tes")}${acnt(x.collab, "🤝", LB(6), "collab")}${famBtn}</div>`;
-  } else if (k === "photos") h = `<img class="vid" src="${x.file}" alt=""><h2>${esc(nm(x))}</h2><div class="sub">${esc([x.year, x.place, x.src].filter(Boolean).join(" · "))}</div><div style="margin-top:8px">${chips(x.musicians, "musicians")}</div>`;
-  else if (k === "videos") h = `<h2>${esc(nm(x))}</h2>` + videoBox(x) + `<div style="margin-top:10px">${chips(x.musicians, "musicians")}</div>`;
-  else {
-    const e = x.file || pimg(x.cover); h = (e ? `<img class="vid" style="max-height:40vh" src="${e}" alt="">` : "") + `<h2>${esc(nm(x))}</h2><div class="sub">${esc(catName(x.cat) || x.date || x.period || x.when || "")}</div>${g(x, "text") ? `<div class="paper" style="font-size:1.1rem;margin:12px 0">${esc(g(x, "text"))}</div>` : ""}`;
-    if (x.musicians && x.musicians.length) h += `<div class="gt">${LB(8)}</div>` + chips(x.musicians, "musicians");
-    if (x.members && x.members.length) h += `<div class="gt">${LB(9)}</div>` + chips(x.members, "musicians");
-    if (x.players && x.players.length) h += `<div class="gt">${LB(10)}</div>` + chips(x.players, "musicians");
-    if (x.narrator) h += `<div class="gt">${LB(11)}</div>` + chips([x.narrator], "musicians");
-    if (k === "events" || k === "instruments") { const r = DATA.recordings.filter(r => k === "events" ? r.evt === id : (r.inst || []).includes(id)); if (r.length) h += `<div class="gt">${LB(2)}</div>` + r.map(recRow).join(""); }
-    if (k === "events") {
-      const ph = DATA.photos.filter(p => p.evt === id);
-      if (ph.length) h += `<div class="gt">${LB(1)}</div><div class="pgrid">${ph.map(p => `<button data-go="item" data-k="photos" data-id="${p.id}"><img src="${p.file}" alt=""></button>`).join("")}</div>`;
-      const vv = (DATA.videos || []).filter(v => v.evt === id);
-      if (vv.length) h += `<div class="gt">${LB(3)}</div>` + vv.map(v => `<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:1.05rem">${esc(nm(v))}</h3>${videoBox(v)}</div>`).join("");
-    }
-    if (k === "history") {
-      const r = (DATA.recordings || []).filter(x => x.hist === id);
-      if (r.length) h += `<div class="gt">${LB(2)}</div>` + r.map(recRow).join("");
-      const ph = (DATA.photos || []).filter(p => p.hist === id);
-      if (ph.length) h += `<div class="gt">${LB(1)}</div><div class="pgrid">${ph.map(p => `<button data-go="item" data-k="photos" data-id="${p.id}"><img src="${p.file}" alt=""></button>`).join("")}</div>`;
-      const vv = (DATA.videos || []).filter(v => v.hist === id);
-      if (vv.length) h += `<div class="gt">${LB(3)}</div>` + vv.map(v => `<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:1.05rem">${esc(nm(v))}</h3>${videoBox(v)}</div>`).join("");
-    }
+    const famBtn = x.fam && by("families", x.fam) ? goItem("🏠", esc(nm(by("families", x.fam))), "families", x.fam) : "";
+    const body = `${instChips ? `<div>${instChips}</div>` : ""}${tag ? `<p class="mcard-tag">${tag}</p>` : ""}${groups}`;
+    return mcard(photo, "👥", esc(nm(x)), meta, body) +
+      archBlock([
+        abtn("gold", "📖", LB(0), `data-go="sub" data-id="${id}" data-v="bio"`),
+        acnt(x.photos, "🖼", LB(1), "photos"),
+        acnt(x.recs, "🎧", LB(2), "recs"),
+        acnt(x.vids, "🎬", LB(3), "vids"),
+        acnt(x.events, "📅", LB(4), "events"),
+        acnt(x.tes, "🎙", LB(5), "tes"),
+        acnt(x.collab, "🤝", LB(6), "collab"),
+        famBtn
+      ]);
   }
-  return h;
+
+  if (k === "photos") {
+    const meta = esc([x.year, x.place, x.src].filter(Boolean).join(" · "));
+    const musBtns = (x.musicians || []).filter(i => by("musicians", i)).map(i => goItem("👤", esc(nm(by("musicians", i))), "musicians", i));
+    return `<img class="vid" src="${x.file}" alt="">` +
+      mcard("", "🖼", esc(nm(x)), meta, "") +
+      archBlock(musBtns);
+  }
+
+  if (k === "videos") {
+    const musBtns = (x.musicians || []).filter(i => by("musicians", i)).map(i => goItem("👤", esc(nm(by("musicians", i))), "musicians", i));
+    return mcard(pimg(x.cover), "🎬", esc(nm(x)), "", "") +
+      videoBox(x) +
+      archBlock(musBtns);
+  }
+
+  if (k === "recordings") {
+    const meta = esc([x.year, x.place].filter(Boolean).join(" · "));
+    const musBtns = (x.musicians || []).filter(i => by("musicians", i)).map(i => goItem("👤", esc(nm(by("musicians", i))), "musicians", i));
+    return mcard("", "🎧", esc(nm(x)), meta, "") +
+      recRow(x) +
+      archBlock(musBtns);
+  }
+
+  if (k === "families") {
+    const cover = pimg(x.cover);
+    const members = x.members || [];
+    const memBtns = members.filter(i => by("musicians", i)).map(i => goItem("👤", esc(nm(by("musicians", i))), "musicians", i));
+    return mcard(cover, "🏠", esc(nm(x)), members.length ? `${members.length} ${LB(9).toLowerCase()}` : "", "") +
+      textBlock(g(x, "text")) +
+      archBlock(memBtns);
+  }
+
+  if (k === "instruments") {
+    const cover = pimg(x.cover);
+    const meta = esc(catName(x.cat) || "");
+    const players = x.players || [];
+    const playBtns = players.filter(i => by("musicians", i)).map(i => goItem("👤", esc(nm(by("musicians", i))), "musicians", i));
+    const recs = (DATA.recordings || []).filter(r => (r.inst || []).includes(id));
+    const recBtns = recs.length ? [abtn("", "🎧", `${LB(2)} (${recs.length})`, `data-go="list" data-k="recordings"`)] : [];
+    return mcard(cover, "🎻", esc(nm(x)), meta, "") +
+      textBlock(g(x, "text")) +
+      archBlock([...playBtns, ...recBtns]);
+  }
+
+  if (k === "events") {
+    const cover = pimg(x.cover);
+    const meta = esc([x.date, x.place].filter(Boolean).join(" · "));
+    const mus = (x.musicians || []).filter(i => by("musicians", i));
+    const ph = (DATA.photos || []).filter(p => p.evt === id);
+    const vv = (DATA.videos || []).filter(v => v.evt === id);
+    const rr = (DATA.recordings || []).filter(r => r.evt === id);
+    const btns = [
+      ...mus.map(i => goItem("👤", esc(nm(by("musicians", i))), "musicians", i)),
+      ph.length ? abtn("", "🖼", `${LB(1)} (${ph.length})`, `data-go="sub" data-id="${id}" data-v="ephotos"`) : "",
+      vv.length ? abtn("", "🎬", `${LB(3)} (${vv.length})`, `data-go="sub" data-id="${id}" data-v="evids"`) : "",
+      rr.length ? abtn("", "🎧", `${LB(2)} (${rr.length})`, `data-go="sub" data-id="${id}" data-v="erecs"`) : ""
+    ];
+    return mcard(cover, "📅", esc(nm(x)), meta, "") +
+      textBlock(g(x, "text")) +
+      archBlock(btns);
+  }
+
+  if (k === "history") {
+    const cover = pimg(x.cover);
+    const meta = esc(x.period || "");
+    const mus = (x.musicians || []).filter(i => by("musicians", i));
+    const ph = (DATA.photos || []).filter(p => p.hist === id);
+    const vv = (DATA.videos || []).filter(v => v.hist === id);
+    const rr = (DATA.recordings || []).filter(r => r.hist === id);
+    const btns = [
+      ...mus.map(i => goItem("👤", esc(nm(by("musicians", i))), "musicians", i)),
+      ph.length ? abtn("", "🖼", `${LB(1)} (${ph.length})`, `data-go="sub" data-id="${id}" data-v="hphotos"`) : "",
+      vv.length ? abtn("", "🎬", `${LB(3)} (${vv.length})`, `data-go="sub" data-id="${id}" data-v="hvids"`) : "",
+      rr.length ? abtn("", "🎧", `${LB(2)} (${rr.length})`, `data-go="sub" data-id="${id}" data-v="hrecs"`) : ""
+    ];
+    return mcard(cover, "🏛", esc(nm(x)), meta, "") +
+      textBlock(g(x, "text")) +
+      archBlock(btns);
+  }
+
+  if (k === "testimonies") {
+    const narr = x.narrator && by("musicians", x.narrator);
+    const meta = esc(x.when || "");
+    const btns = [];
+    if (narr) btns.push(goItem("👤", esc(nm(narr)), "musicians", narr.id));
+    (x.musicians || []).filter(i => by("musicians", i) && i !== x.narrator).forEach(i => {
+      btns.push(goItem("👤", esc(nm(by("musicians", i))), "musicians", i));
+    });
+    return mcard("", "🎙", esc(nm(x)), meta, narr ? `<p class="mcard-tag">${LB(11)}: ${esc(nm(narr))}</p>` : "") +
+      textBlock(g(x, "text")) +
+      archBlock(btns);
+  }
+
+  if (k === "newgen") {
+    const mus = (x.musicians || []).filter(i => by("musicians", i));
+    const btns = mus.map(i => goItem("👤", esc(nm(by("musicians", i))), "musicians", i));
+    return mcard("", "🎓", esc(nm(x)), "", "") +
+      textBlock(g(x, "text")) +
+      archBlock(btns);
+  }
+
+  // fallback
+  const e = x.file || pimg(x.cover);
+  return mcard(e, "📄", esc(nm(x)), esc(catName(x.cat) || x.date || x.period || x.when || ""), "") + textBlock(g(x, "text"));
 }
 function videoBox(x) {
   if (x.file) return `<video class="vid" controls src="${x.file}"></video>`;
@@ -1222,14 +1343,36 @@ function videoBox(x) {
   return `<p class="sub">${LB(16)}</p>`;
 }
 function subV(id, v) {
-  const m = by("musicians", id), T = `<h2>${esc(nm(m))}</h2>`, L = (a, k, fn) => (a || []).filter(i => by(k, i)).map(fn).join("");
-  if (v === "bio") return `<div class="hero" style="margin-bottom:10px"><img src="${pimg(m.photo)}" style="width:90px;aspect-ratio:1" alt=""><div><h2 style="margin:0">${esc(nm(m))}</h2><div class="sub">${years(m)}</div></div></div><div class="paper" id="bio">${g(m, "quote") ? `<blockquote>«${esc(g(m, "quote"))}»</blockquote>` : ""}${esc(g(m, "bio")).split("\n").filter(Boolean).map(p => `<p>${p}</p>`).join("")}</div><p class="center"><button class="btn" id="az">Α+ ${LB(13)}</button></p>`;
-  if (v === "photos") return T + `<div class="pgrid">${L(m.photos, "photos", p => `<button data-go="item" data-k="photos" data-id="${p}"><img src="${by("photos", p).file}" alt=""></button>`)}</div>`;
-  if (v === "recs") return T + L(m.recs, "recordings", r => recRow(by("recordings", r)));
-  if (v === "vids") return T + L(m.vids, "videos", i => `<h3>${esc(nm(by("videos", i)))}</h3>${videoBox(by("videos", i))}`);
-  if (v === "events") return T + L(m.events, "events", i => `<button class="tile" style="margin-bottom:10px" data-go="item" data-k="events" data-id="${i}"><span><b>${esc(nm(by("events", i)))}</b><small>${esc(by("events", i).date || "")}</small></span></button>`);
-  if (v === "tes") return T + L(m.tes, "testimonies", i => `<button class="tile" style="margin-bottom:10px" data-go="item" data-k="testimonies" data-id="${i}"><span><b>${esc(nm(by("testimonies", i)))}</b></span></button>`);
-  if (v === "collab") return T + chips(m.collab, "musicians");
+  // Υποσελίδες μουσικού
+  const m = by("musicians", id);
+  if (m && ["bio", "photos", "recs", "vids", "events", "tes", "collab"].includes(v)) {
+    const T = `<h2>${esc(nm(m))}</h2>`, L = (a, k, fn) => (a || []).filter(i => by(k, i)).map(fn).join("");
+    if (v === "bio") return `<div class="mcard" style="margin-bottom:12px">${pimg(m.photo) ? `<img class="mcard-photo" src="${pimg(m.photo)}" alt="">` : `<div class="mcard-icon">👥</div>`}<div class="mcard-body"><h1 style="font-size:1.35rem">${esc(nm(m))}</h1><div class="mcard-meta">${years(m)}</div></div></div><div class="paper" id="bio">${g(m, "quote") ? `<blockquote>«${esc(g(m, "quote"))}»</blockquote>` : ""}${esc(g(m, "bio") || "").split("\n").filter(Boolean).map(p => `<p>${p}</p>`).join("")}</div><p class="center"><button class="btn" id="az">Α+ ${LB(13)}</button></p>`;
+    if (v === "photos") return T + `<div class="pgrid">${L(m.photos, "photos", p => `<button data-go="item" data-k="photos" data-id="${p}"><img src="${by("photos", p).file}" alt=""></button>`)}</div>`;
+    if (v === "recs") return T + L(m.recs, "recordings", r => recRow(by("recordings", r)));
+    if (v === "vids") return T + L(m.vids, "videos", i => `<h3>${esc(nm(by("videos", i)))}</h3>${videoBox(by("videos", i))}`);
+    if (v === "events") return T + L(m.events, "events", i => `<button class="tile" style="margin-bottom:10px" data-go="item" data-k="events" data-id="${i}"><span><b>${esc(nm(by("events", i)))}</b><small>${esc(by("events", i).date || "")}</small></span></button>`);
+    if (v === "tes") return T + L(m.tes, "testimonies", i => `<button class="tile" style="margin-bottom:10px" data-go="item" data-k="testimonies" data-id="${i}"><span><b>${esc(nm(by("testimonies", i)))}</b></span></button>`);
+    if (v === "collab") return T + chips(m.collab, "musicians");
+  }
+  // Υποσελίδες εκδήλωσης / ιστορικής διαδρομής
+  const isHist = v.startsWith("h");
+  const parent = by(isHist ? "history" : "events", id);
+  const key = isHist ? "hist" : "evt";
+  const T2 = parent ? `<h2>${esc(nm(parent))}</h2>` : "";
+  if (v === "ephotos" || v === "hphotos") {
+    const ph = (DATA.photos || []).filter(p => p[key] === id);
+    return T2 + (ph.length ? `<div class="pgrid">${ph.map(p => `<button data-go="item" data-k="photos" data-id="${p.id}"><img src="${p.file}" alt=""></button>`).join("")}</div>` : `<p class="sub">${LB(12)}</p>`);
+  }
+  if (v === "evids" || v === "hvids") {
+    const vv = (DATA.videos || []).filter(v0 => v0[key] === id);
+    return T2 + (vv.length ? vv.map(v0 => `<div style="margin-bottom:16px"><h3 style="margin:0 0 8px;font-size:1.05rem">${esc(nm(v0))}</h3>${videoBox(v0)}</div>`).join("") : `<p class="sub">${LB(12)}</p>`);
+  }
+  if (v === "erecs" || v === "hrecs") {
+    const rr = (DATA.recordings || []).filter(r => r[key] === id);
+    return T2 + (rr.length ? rr.map(recRow).join("") : `<p class="sub">${LB(12)}</p>`);
+  }
+  return "";
 }
 document.addEventListener("click", e => {
   const gEl = e.target.closest("#view [data-go]"), p = e.target.closest("[data-play]");
