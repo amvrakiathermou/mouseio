@@ -344,12 +344,17 @@ footer{display:none!important}
 #welcome{justify-content:flex-start}
 #welcome .wflags{margin-top:auto}
 
-html.web{--bg:#13293a;--panel:#1d3d54;--mute:#a9bdcb;--tb:76px}
-html.web #topbar{flex-direction:column;gap:2px}
+html.web{--bg:#13293a;--panel:#1d3d54;--mute:#a9bdcb;--tb:84px}
+html.web #topbar{flex-direction:row;flex-wrap:wrap;justify-content:center;align-content:center;column-gap:.35em;row-gap:2px;font-size:clamp(15px,4.4vw,22px);padding-top:calc(6px + env(safe-area-inset-top));padding-bottom:6px;min-height:0;height:calc(var(--tb) + env(safe-area-inset-top))}
+html.web #topbar .title-anim{display:inline-block}
+html.web #topbar .t2 .tline{font-size:1em;color:inherit;letter-spacing:inherit;margin-top:0}
+html.web #topbar .webtag{flex-basis:100%;text-align:center}
+html.web body{touch-action:manipulation}
 .webtag{font:700 11px system-ui,sans-serif;letter-spacing:.14em;color:var(--brass);text-transform:uppercase}
 #vlangs{position:fixed;top:calc(var(--tb) + env(safe-area-inset-top));left:0;right:0;z-index:11;background:var(--bg);border-bottom:1px solid #34605a;display:flex;justify-content:center;gap:8px;padding:7px 8px;flex-wrap:nowrap;direction:ltr}
 #vlangs[hidden]{display:none}
-#vlangs button.flag{width:30px;height:21px;border-width:2px;border-radius:4px;flex:none}
+#vlangs{gap:clamp(3px,1.2vw,8px)!important;padding-left:4px!important;padding-right:4px!important}
+#vlangs button.flag{width:clamp(24px,7.4vw,30px);height:21px;border-width:2px;border-radius:4px;flex:none}
 html.web #app{padding-top:calc(var(--tb) + 44px + env(safe-area-inset-top))}
 .guide{display:none;background:#fff;border:1px solid #ccc;border-radius:12px;padding:0;font:15px/1.6 system-ui,sans-serif;color:#111;text-align:start;max-height:min(62vh,520px);overflow:hidden;flex-direction:column}
 .guide.open{display:flex}
@@ -505,8 +510,7 @@ html.web #app{padding-top:calc(var(--tb) + 44px + env(safe-area-inset-top))}
               <div id="slot-git">
                 <div class="conv" id="convbox" data-mode="git">
                   <button class="staff-btn" id="cbtn"><span class="icon">📁</span><span>Διάλεξε φάκελο: mouseio amvrakia</span></button>
-                  <button class="staff-btn" id="cbtn-file" style="margin-top:6px"><span class="icon">📊</span><span>Ή μόνο το Excel (demo-excel)</span></button>
-                  <p style="margin:6px 0 0;font:13px system-ui,sans-serif;color:var(--mute)">Φάκελος = Excel + github-mouseio μαζί. «Μόνο Excel» = φτιάχνει data.json χωρίς έλεγχο φωτογραφιών/ήχων.</p>
+                  <p style="margin:6px 0 0;font:13px system-ui,sans-serif;color:var(--mute)">Διάλεξε τον φάκελο που έχει μέσα το Excel και τον github-mouseio, μαζί.</p>
                   <div class="creport" id="creport"></div>
                   <button class="staff-btn only-git" id="cjson" disabled><span class="icon">⬇️</span><span>Λήψη data.json</span></button>
                 </div>
@@ -617,7 +621,6 @@ html.web #app{padding-top:calc(var(--tb) + 44px + env(safe-area-inset-top))}
       </div>
 
       <input type="file" id="cfolder" webkitdirectory multiple hidden>
-<input type="file" id="cxlsx" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel" hidden>
       <input type="file" id="sfile" hidden accept=".zip,application/zip,application/x-zip-compressed">
     </div>
   </div>
@@ -638,7 +641,7 @@ html.web #app{padding-top:calc(var(--tb) + 44px + env(safe-area-inset-top))}
 </div>
 
 <script>
-const BUILD = "version 1.0";
+const BUILD = "version 1.1";
 const $ = id => document.getElementById(id);
 let toastTimer = null;
 function hideToast() {
@@ -1218,7 +1221,7 @@ async function forceUpdate() {
     showToast("Αποτυχία ενημέρωσης", "Δεν ήταν δυνατή η λήψη των δεδομένων από το GitHub.", "err");
     return;
   }
-  await Promise.all((await caches.keys()).filter(k => k.startsWith("media-") && k !== "media-local").map(k => caches.delete(k)));
+  // Δεν σβήνουμε τα αρχεία: το syncMedia κατεβάζει μόνο όσα άλλαξαν (αποτύπωμα) ή λείπουν.
   await syncMedia();
   refreshInfo();
   if (!$("app").hidden) renderApp();
@@ -1392,7 +1395,7 @@ async function buildData(sheets, files, trans) {
   }
   const ids = (d, pre, c) => { const res = []; for (const k in d) if (pre.some(p => k.startsWith(p))) { const i = N2I[c] && N2I[c][d[k]]; if (i) res.push(i); else err.push(`${d.id}: άγνωστο όνομα «${d[k]}»`); } return res; };
   const mus = d => ids(d, ["Μουσικός", "Σχετικός μουσικός", "Αφορά μουσικό"], "M"), one = (d, k, c) => d[k] ? (N2I[c] || {})[d[k]] : undefined;
-  const find = (folder, pid, exts, need = true) => { for (const e of exts) { const f = files.get(`${folder}/${pid}.${e}`.toLowerCase()); if (f) { used.set(f.path, f); return f; } } if (need) { const msg = `Λείπει το αρχείο ${folder}/${pid}.${exts[0]}`; if (files.size === 0) note.push(msg + " (δεν φορτώθηκαν φάκελοι media — το data.json θα φτιαχτεί χωρίς έλεγχο αρχείων)"); else err.push(msg); } return null; };
+  const find = (folder, pid, exts, need = true) => { for (const e of exts) { const f = files.get(`${folder}/${pid}.${e}`.toLowerCase()); if (f) { used.set(f.path, f); return f; } } if (need) err.push(`Λείπει το αρχείο ${folder}/${pid}.${exts[0]}`); return null; };
   const cover = (col, name) => (R.P.find(d => d[col] === name) || {}).id;
   const IMG = ["jpg", "jpeg", "png", "webp"], AUD = ["mp3", "m4a", "aac", "ogg", "wav"];
   const ent = (f) => f ? {file: f.path, f_: f} : {file: ""};
@@ -1401,7 +1404,7 @@ async function buildData(sheets, files, trans) {
   const photos = R.P.map(d => ({id: d.id, name: d._n, year: d["Έτος"], place: d["Τόπος"], src: d["Φωτογράφος / πηγή"], ...ent(find("img", d.id, IMG)), musicians: mus(d), evt: one(d, "Εκδήλωση", "E"), hist: histLink(d)}));
   const recs = R.A.map(d => ({id: d.id, title: d._n, year: d["Έτος"], place: d["Τόπος"], musicians: mus(d), inst: ids(d, ["Όργανο"], "O"), evt: one(d, "Εκδήλωση", "E"), hist: histLink(d), ...ent(find("audio", d.id, AUD))}));
   const YT = "Σύνδεσμος YouTube (για ίντερνετ και κινητά)";
-  const vids = R.V.map(d => { const f = find("video", d.id, ["mp4"], false); if (!f && !d[YT]) { const vm = `${d.id}: το βίντεο «${d._n}» δεν έχει ούτε αρχείο mp4 ούτε σύνδεσμο YouTube.`; if (files.size === 0) note.push(vm); else err.push(vm); } if (f && f.size > 25 * 1048576) note.push(`ℹ Το βίντεο ${d.id} έχει ${(f.size / 1048576).toFixed(0)} MB: δεν ανεβαίνει στο GitHub (όριο 25 MB), μόνο στο πακέτο για tablet.`); return {id: d.id, title: d._n, link: d[YT], musicians: mus(d), evt: one(d, "Εκδήλωση", "E"), hist: histLink(d), cover: cover("Εξώφυλλο βίντεο", d._n), ...ent(f)}; });
+  const vids = R.V.map(d => { const f = find("video", d.id, ["mp4"], false); if (!f && !d[YT]) { const vm = `${d.id}: το βίντεο «${d._n}» δεν έχει ούτε αρχείο mp4 ούτε σύνδεσμο YouTube.`; err.push(vm); } if (f && f.size > 25 * 1048576) note.push(`ℹ Το βίντεο ${d.id} έχει ${(f.size / 1048576).toFixed(0)} MB: δεν ανεβαίνει στο GitHub (όριο 25 MB), μόνο στο πακέτο για tablet.`); return {id: d.id, title: d._n, link: d[YT], musicians: mus(d), evt: one(d, "Εκδήλωση", "E"), hist: histLink(d), cover: cover("Εξώφυλλο βίντεο", d._n), ...ent(f)}; });
   const events = R.E.map(d => ({id: d.id, title: d._n, date: d["Ημερομηνία / περίοδος"], place: d["Τόπος"], text: d["Περιγραφή"], musicians: mus(d), cover: cover("Φωτογραφία εκδήλωσης", d._n)}));
   const hist = R.H.map(d => ({id: d.id, title: d._n, period: d["Περίοδος (π.χ. 1900–1930)"], text: d["Κείμενο"], musicians: mus(d), cover: cover("Φωτογραφία ιστορικής διαδρομής", d._n) || cover("Εξώφυλλο ιστορικής διαδρομής", d._n)}));
   const tes = R.T.map(d => ({id: d.id, title: d._n, narrator: one(d, "Αφηγητής", "M"), when: d["Ημερομηνία καταγραφής"], text: d["Κείμενο της μαρτυρίας"], musicians: mus(d)}));
@@ -1545,18 +1548,7 @@ async function pickFolder() {
   const cand = dirs.filter(d => par.has(d.rel));
   runConvert(out, (cand.find(d => /github-mouseio/i.test(d.h.name)) || cand[0] || {}).h);
 }
-async function pickExcelFile() {
-  $("cxlsx").click();
-}
-$("cxlsx").onchange = async (e) => {
-  const f = e.target.files && e.target.files[0];
-  e.target.value = "";
-  if (!f) return;
-  say("Διάβασα το αρχείο «" + f.name + "». (Χωρίς φάκελο media — μόνο έλεγχος Excel / data.json)");
-  runConvert([{f, rel: f.name}], null);
-};
 if ($("cbtn")) $("cbtn").onclick = pickFolder;
-if ($("cbtn-file")) $("cbtn-file").onclick = pickExcelFile;
 $("cfolder").onchange = e => { const l = [...e.target.files].map(f => ({f, rel: f.webkitRelativePath || f.name})); e.target.value = ""; runConvert(l); };
 $("cjson").onclick = async () => {
   if (!CONV) return;
@@ -1596,7 +1588,7 @@ $("czip").onclick = async () => {
   }
   const media = CONV.used ? [...CONV.used.values()] : [];
   if (!media.length) {
-    setZipProgress(0, "⚠ Η μετατροπή έγινε χωρίς αρχεία media (img/audio/video).<br>Διάλεξε τον <b>φάκελο</b> που έχει μέσα το Excel <b>και</b> τον <code>github-mouseio</code> (όχι μόνο το Excel) και ξανατρέξε τη μετατροπή.", "err");
+    setZipProgress(0, "⚠ Η μετατροπή έγινε χωρίς αρχεία media (img/audio/video).<br>Το πακέτο για tablet χρειάζεται φωτογραφίες, ήχους ή βίντεο μέσα στον <code>github-mouseio</code>. Βάλε τα αρχεία και ξανατρέξε τη μετατροπή.", "err");
     return;
   }
   const entries = [{ name: "data.json", blob: new Blob([JSON.stringify(CONV.data)], { type: "application/json" }) }];
@@ -1714,7 +1706,7 @@ $("dev-ready").onchange = () => {
 if ($("czip")) $("czip").disabled = true;
 /* ===== Pull-to-refresh: μόνο στην αρχική οθόνη ===== */
 (function initPullToRefresh() {
-  if (VISITOR) return;
+  if (VISITOR) { const mv = document.querySelector('meta[name="viewport"]'); if (mv) mv.setAttribute("content", "width=device-width, initial-scale=1, viewport-fit=cover"); return; }
   const ptr = $("ptr");
   if (!ptr) return;
   const label = ptr.querySelector(".ptr-label");
