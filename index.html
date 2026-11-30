@@ -545,6 +545,9 @@ html.web #app{padding-top:calc(var(--tb) + 44px + env(safe-area-inset-top))}
 /* Banner view (QR deep link: ?v=1&b=<id>) */
 #view:has(.bn){padding:0;max-width:none}
 .bn{container-type:inline-size;max-width:760px;margin:0 auto;background:#fff;color:#222;font-family:system-ui,sans-serif;overflow:hidden}
+.bn-flags{display:flex;flex-wrap:nowrap;justify-content:center;gap:clamp(3px,1.6cqw,8px);padding:8px 6px;background:#13293a;direction:ltr}
+.bn-flags .flag{width:clamp(24px,7.6cqw,36px);height:clamp(17px,5.4cqw,25px);flex:none;padding:0;min-width:0;min-height:0;border:2px solid transparent;border-radius:4px;background-size:cover;background-position:center;opacity:.7}
+.bn-flags .flag[aria-pressed="true"]{border-color:#d2a84c;opacity:1}
 .bn-hero{position:relative;background:#111 var(--hero) center/cover no-repeat;color:#fff;padding:7cqw 6cqw 8cqw}
 .bn-hero::before{content:"";position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.05),rgba(0,0,0,.45))}
 .bn-hero::after{content:"";position:absolute;top:0;bottom:0;left:24%;width:17%;background:var(--hero) center/cover no-repeat;filter:sepia(1) hue-rotate(10deg) saturate(3) brightness(1.1);mix-blend-mode:screen;opacity:.0}
@@ -812,7 +815,7 @@ html[dir=rtl] .bn-zeus{float:right;margin:0 0 2cqw 4cqw}
 </div>
 
 <script>
-const BUILD = "version 1.1";
+const BUILD = "version 1.01";
 const $ = id => document.getElementById(id);
 let toastTimer = null;
 function hideToast() {
@@ -1314,7 +1317,8 @@ function bannersListV() {
 function bannerV(id) {
   const b = BANNERS[id]; if (!b) return "";
   const ps = b.p[lang] || b.p.el, im = b.img || {};
-  return `<article class="bn"><div class="bn-hero" style="--hero:url('${im.hero}')"><div class="bn-stripe"></div><h1>${esc(tr(b.title))}</h1><p class="bn-lead">${esc(ps[0])}</p></div>`
+  const flags = VISITOR ? "" : `<div class="bn-flags">` + LANGS.map(([c, n]) => `<button data-bnlang="${c}" class="flag" aria-label="${esc(n)}" title="${esc(n)}" aria-pressed="${c === lang}" style="background-image:${esc(flagUrl(c))}"></button>`).join("") + `</div>`;
+  return `<article class="bn">${flags}<div class="bn-hero" style="--hero:url('${im.hero}')"><div class="bn-stripe"></div><h1>${esc(tr(b.title))}</h1><p class="bn-lead">${esc(ps[0])}</p></div>`
     + `<div class="bn-body"><div class="bn-zeus"><img src="${im.zeus}" alt=""></div><p>${esc(ps[1])}</p><p>${esc(ps[2])}</p><div class="bn-news"><img src="${im.fek}" alt=""></div></div>`
     + `<div class="bn-foot"><img src="${im.logo}" alt="Μουσείο Μουσικών Αμβρακιάς"></div></article>`;
 }
@@ -1611,6 +1615,7 @@ function subV(id, v) {
   return "";
 }
 document.addEventListener("click", e => {
+  const bl = e.target.closest("[data-bnlang]"); if (bl) { lang = bl.dataset.bnlang; renderApp(); return; }
   const gEl = e.target.closest("#view [data-go]"), p = e.target.closest("[data-play]");
   if (p) return play(p.dataset.play);
   if (e.target.id === "az") { const b = $("bio"); b.style.fontSize = (parseFloat(getComputedStyle(b).fontSize) + 4) + "px"; return; }
