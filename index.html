@@ -678,6 +678,7 @@ body:has(#detail:not([hidden])) #topbar.welcome-title{background:#58595b!importa
 .tile small,.icard .sub,.sub{color:#6b6c70}
 .icard-num{color:#c9353e}
 .icard-icon{background:#58595b;border-radius:14px;color:#fff}
+.icard-icon svg,.mcard-icon svg{color:#e2b552}
 .gt{color:#c9353e}
 .lrow img,.pgrid button{background:#d9d8d4}
 .paper{background:#fff;border:1px solid #d9d8d4;box-shadow:0 2px 8px rgba(60,60,62,.08)}
@@ -1150,6 +1151,8 @@ const SVG_ICONS = {
   spoons: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="22" cy="20" rx="8" ry="11"/><path d="M23 31l8 25"/><ellipse cx="42" cy="20" rx="8" ry="11"/><path d="M41 31l-8 25"/></svg>`,
   accordion: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="12" width="12" height="40" rx="2.5"/><rect x="47" y="12" width="12" height="40" rx="2.5"/><path d="M17 16l30-1M17 52l30 1"/><path d="M21 17v34M26 17v34M31 17v34M36 17v34M41 17v34"/><circle cx="11" cy="22" r="1.7"/><circle cx="11" cy="30" r="1.7"/><circle cx="11" cy="38" r="1.7"/><path d="M53 22v26M56 22v26"/></svg>`,
   harmonium: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="8" y="10" width="48" height="16" rx="2.5"/><circle cx="18" cy="18" r="2"/><circle cx="26" cy="18" r="2"/><circle cx="38" cy="18" r="2"/><circle cx="46" cy="18" r="2"/><rect x="8" y="26" width="48" height="14" rx="2"/><path d="M16 26v14M24 26v14M32 26v14M40 26v14M48 26v14"/><path d="M14 40v10h8V40M42 40v10h8V40"/></svg>`,
+  pipiza: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="30" y="4" width="4" height="9" rx="1"/><rect x="28" y="13" width="8" height="32" rx="1.5"/><circle cx="32" cy="19" r="1.5"/><circle cx="32" cy="25" r="1.5"/><circle cx="32" cy="31" r="1.5"/><circle cx="32" cy="37" r="1.5"/><path d="M28 45l-5 10h18l-5-10"/><path d="M25 51h14"/></svg>`,
+  davul: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="23" cy="18" rx="15" ry="5"/><path d="M8 18v27M38 18v27M8 45a15 5 0 0 0 30 0"/><path d="M8 23l7.5 20 7.5-20 7.5 20 7.5-20M8 43l7.5-20 7.5 20 7.5-20 7.5 20"/><circle cx="53" cy="13" r="4.5"/><path d="M51 17l-5 25"/><path d="M58 22l-6 26"/></svg>`,
   trumpet: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M6 34h28"/><path d="M34 24c10 0 18-6 24-12v32c-6-6-14-12-24-12"/><rect x="12" y="29" width="5" height="7" rx="1"/><rect x="20" y="29" width="5" height="7" rx="1"/><rect x="28" y="29" width="5" height="7" rx="1"/></svg>`,
   piano: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6"><rect x="8" y="16" width="48" height="34" rx="3"/><path d="M16 16v18M24 16v18M40 16v18M48 16v18"/><path d="M8 34h48"/></svg>`,
   music: `<svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M22 46a6 6 0 1 1-12 0 6 6 0 0 1 12 0z"/><path d="M50 38a6 6 0 1 1-12 0 6 6 0 0 1 12 0z"/><path d="M22 46V14l28-6v30"/></svg>`
@@ -1160,6 +1163,8 @@ const instIcon = (name, cat) => {
   if (/βιολ|βιόλ|violin|violine|violon|violino/.test(n)) return SVG_ICONS.violin;
   if (/κιθάρ|κιταρ|guitar|gitarre|guitare|chitarra/.test(n)) return SVG_ICONS.guitar;
   if (/λαούτ|λαουτ|ούτ|oud|lute|laute|liuto|luth/.test(n)) return SVG_ICONS.lute;
+  if (/πιπίζ|πιπιζ|pipiza|pipitza/.test(n)) return SVG_ICONS.pipiza;
+  if (/ντραμ|νταούλ|νταουλ|davul|drums|drum kit|ντραμς/.test(n)) return SVG_ICONS.davul;
   if (/μαντολ|mandolin|mandolina|mandolino/.test(n)) return SVG_ICONS.mandolin;
   if (/μπουζ|μπαγλαμ|τζουρ|bouzouki|baglama|buzuki/.test(n)) return SVG_ICONS.bouzouki;
   if (/ταμπουρ|μπουλγαρ|σάζι|σαζι|tambura|tamboura|saz\b/.test(n)) return SVG_ICONS.tambura;
