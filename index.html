@@ -1698,16 +1698,16 @@ function goBack() {
   else if (stack.length > 1) { stack.pop(); renderApp(); window.scrollTo(0, 0); }
   else showWelcome();
 }
-/* ===== Live YouTube ===== */
+/* ===== Live Twitch ===== */
+const TW_CH = "amvrakia_museum";   /* κανάλι: twitch.tv/amvrakia_museum */
 const YT_CH = "UCaA_v77gIFf2_RQEOALqCgA";
 const YT_PLAYLIST = "";   /* προαιρετικά: ID λίστας "Live" (PL...) ώστε να μπαίνουν μόνο τα live */
 const IS_WEB = VISITOR; /* κουμπί Live μόνο στη web έκδοση (?v=1) */
 const LIVE_T = {el:"Ζωντανή μετάδοση", en:"Live stream"};
 const liveT = () => LIVE_T[lang] || LIVE_T.en;
-const YT_API_KEY = "AIzaSyCRS2YW2HWjacP994KzxEqx_i4hg0F-RX0";   /* προαιρετικό: κλειδί YouTube Data API v3 — πιο αξιόπιστη ένδειξη (βλ. οδηγίες) */
 const LS_T = {
-  el: { check: "Έλεγχος προγράμματος μεταδόσεων…", live: "🔴 Μεταδίδεται ζωντανά τώρα", none: "Δεν υπάρχει προγραμματισμένη μετάδοση.", next: "Η επόμενη μετάδοση από το Μουσείο Μουσικών Αμβρακιάς είναι προγραμματισμένη για", unk: "Δεν ήταν δυνατός ο έλεγχος του προγράμματος μεταδόσεων." },
-  en: { check: "Checking the broadcast schedule…", live: "🔴 Live now", none: "There is no scheduled broadcast.", next: "The next broadcast is scheduled for", unk: "The broadcast schedule could not be checked." }
+  el: { check: "Έλεγχος προγράμματος μεταδόσεων…", live: "🔴 Μεταδίδεται ζωντανά τώρα", none: "Δεν υπάρχει προγραμματισμένη μετάδοση.", next: "Η επόμενη μετάδοση είναι προγραμματισμένη για", unk: "Δεν ήταν δυνατός ο έλεγχος του προγράμματος μεταδόσεων.", noch: "Δεν έχει οριστεί κανάλι Twitch." },
+  en: { check: "Checking the broadcast schedule…", live: "🔴 Live now", none: "There is no scheduled broadcast.", next: "The next broadcast is scheduled for", unk: "The broadcast schedule could not be checked.", noch: "No Twitch channel has been set." }
 };
 let LIVE_ERR = "";
 const lsT = k => (LS_T[lang] || LS_T.en)[k];
@@ -1723,39 +1723,80 @@ async function liveGet(u, ms) {
   const c = new AbortController(), t = setTimeout(() => c.abort(), ms || 9000);
   try { const r = await fetch(u, { cache: "no-store", signal: c.signal }); if (!r.ok) { const bt = await r.text().catch(() => ""); throw new Error(r.status + " " + bt.replace(/\s+/g, " ").slice(0, 700)); } return await r.text(); } finally { clearTimeout(t); }
 }
-/* Επιστρέφει {state: live|upcoming|none|unknown, start?, id?} */
+const twCh = () => TW_CH.trim().replace(/^.*twitch\.tv\//i, "").replace(/[\/?#].*$/, "").toLowerCase();
+/* Μετατρέπει ώρα ζώνης (π.χ. Europe/Athens) σε πραγματική χρονική στιγμή */
+function twZoned(wall, tz) {
+  if (!tz) return wall;
+  try {
+    const f = new Intl.DateTimeFormat("en-US", { timeZone: tz, hourCycle: "h23", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", second: "2-digit" });
+    const off = t => { const p = {}; f.formatToParts(new Date(t)).forEach(x => p[x.type] = +x.value); return Date.UTC(p.year, p.month - 1, p.day, p.hour, p.minute, p.second) - t; };
+    return wall - off(wall - off(wall));
+  } catch (_) { return wall; }
+}
+/* Βρίσκει την επόμενη μετάδοση στο πρόγραμμα (iCalendar) του Twitch */
+function twNext(ics) {
+  const min = Date.now() - 6 * 36e5, list = [];
+  const parse = line => {
+    const m = /^[^:;]*(?:;TZID=\/?([^:;]+))?[^:]*:(\d{4})(\d\d)(\d\d)T(\d\d)(\d\d)(\d\d)(Z?)/.exec(line || "");
+    return m && { wall: Date.UTC(+m[2], m[3] - 1, +m[4], +m[5], +m[6], +m[7]), tz: m[8] ? "" : m[1] || "" };
+  };
+  ics.replace(/\r/g, "").replace(/\n[ \t]/g, "").split("BEGIN:VEVENT").slice(1).forEach(ev => {
+    const line = k => (new RegExp("^" + k + "[;:].*$", "m").exec(ev) || [])[0];
+    const st = parse(line("DTSTART"));
+    if (!st || /^STATUS:CANCELLED/m.test(ev)) return;
+    const title = (line("SUMMARY") || "").replace(/^SUMMARY[^:]*:/, "").replace(/\\([,;\\])/g, "$1");
+    const weekly = /FREQ=WEEKLY/.test(line("RRULE") || "");
+    const skip = (ev.match(/^EXDATE.*$/gm) || []).map(l => { const x = parse(l); return x && twZoned(x.wall, x.tz); });
+    const until = parse((/UNTIL=([0-9TZ]+)/.exec(line("RRULE") || "") || [])[0] ? ":" + /UNTIL=([0-9TZ]+)/.exec(line("RRULE"))[1] : "");
+    for (let i = 0; i < (weekly ? 600 : 1); i++) {
+      const t = twZoned(st.wall + i * 7 * 864e5, st.tz);
+      if (until && t > until.wall) break;
+      if (t > min && !skip.includes(t)) { list.push({ t, title }); break; }
+    }
+  });
+  return list.sort((x, y) => x.t - y.t)[0] || null;
+}
+/* Επιστρέφει {state: live|upcoming|none|unknown, start?, title?} */
 async function liveInfo() {
-  if (YT_API_KEY) {
-    try {
-      const api = (path, q) => liveGet("https://www.googleapis.com/youtube/v3/" + path + "?" + q + "&key=" + YT_API_KEY).then(JSON.parse);
-      const base = "part=snippet&type=video&maxResults=5&channelId=" + YT_CH;
-      const lv = await api("search", base + "&eventType=live");
-      if (lv.items && lv.items.length) return { state: "live", id: lv.items[0].id.videoId };
-      const up = await api("search", base + "&eventType=upcoming");
-      const ids = (up.items || []).map(i => i.id.videoId).filter(Boolean);
-      if (!ids.length) return { state: "none" };
-      const vd = await api("videos", "part=liveStreamingDetails,snippet&id=" + ids.join(","));
-      const times = (vd.items || []).map(v => ({ t: Date.parse(v.liveStreamingDetails && v.liveStreamingDetails.scheduledStartTime), title: v.snippet && v.snippet.title })).filter(x => x.t > Date.now() - 6 * 36e5).sort((x, y) => x.t - y.t);
-      return times.length ? { state: "upcoming", start: new Date(times[0].t), title: times[0].title } : { state: "none" };
-    } catch (e) { LIVE_ERR = "API: " + String((e && e.message) || e); /* συνεχίζουμε με τη μέθοδο χωρίς κλειδί */ }
-  }
-  const page = "https://www.youtube.com/channel/" + YT_CH + "/streams";
-  const urls = ["https://api.allorigins.win/raw?url=" + encodeURIComponent(page), "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(page), "https://corsproxy.io/?" + encodeURIComponent(page), page];
-  for (const u of urls) {
-    try {
-      const h = await liveGet(u);
-      if (h.indexOf("ytInitialData") < 0) continue;
-      if (/"style":"LIVE"|"isLiveNow":true|BADGE_STYLE_TYPE_LIVE_NOW/.test(h)) return { state: "live" };
-      const ts = [...h.matchAll(/"upcomingEventData":\{"startTime":"(\d+)"/g)].map(m => +m[1] * 1000).filter(t => t > Date.now() - 6 * 36e5).sort((x, y) => x - y);
-      return ts.length ? { state: "upcoming", start: new Date(ts[0]) } : { state: "none" };
-    } catch (e) { LIVE_ERR = (LIVE_ERR ? LIVE_ERR + " | " : "") + "page: " + String((e && e.message) || e); }
-  }
+  const ch = twCh();
+  LIVE_ERR = "";
+  /* 1. Είναι ζωντανά τώρα; */
+  let offline = false;
+  try {
+    const up = (await liveGet("https://decapi.me/twitch/uptime/" + ch)).trim();
+    if (/is offline/i.test(up)) offline = true;
+    else if (/^\d+ (second|minute|hour|day|week)s?\b/i.test(up)) return { state: "live" };
+    else throw new Error(up.slice(0, 200));
+  } catch (e) { LIVE_ERR = "status: " + String((e && e.message) || e); }
+  /* 2. Πότε είναι η επόμενη προγραμματισμένη μετάδοση; */
+  try {
+    const id = (await liveGet("https://decapi.me/twitch/id/" + ch)).trim();
+    if (!/^\d+$/.test(id)) throw new Error(id.slice(0, 200));
+    const page = "https://api.twitch.tv/helix/schedule/icalendar?broadcaster_id=" + id;
+    const urls = [page, "https://api.allorigins.win/raw?url=" + encodeURIComponent(page), "https://api.codetabs.com/v1/proxy?quest=" + encodeURIComponent(page), "https://corsproxy.io/?" + encodeURIComponent(page)];
+    for (const u of urls) {
+      try {
+        const h = await liveGet(u);
+        if (h.indexOf("BEGIN:VCALENDAR") < 0) continue;
+        const n = twNext(h);
+        if (!offline) break;
+        return n ? { state: "upcoming", start: new Date(n.t), title: n.title } : { state: "none" };
+      } catch (e) { LIVE_ERR += (LIVE_ERR ? " | " : "") + "schedule: " + String((e && e.message) || e); }
+    }
+  } catch (e) { LIVE_ERR += (LIVE_ERR ? " | " : "") + "schedule: " + String((e && e.message) || e); }
   return { state: "unknown" };
+}
+/* Το Twitch απαιτεί στο embed την παράμετρο parent = το domain της σελίδας */
+function twSrc(autoplay) {
+  const hosts = [location.hostname];
+  [...(location.ancestorOrigins || [])].forEach(o => { try { hosts.push(new URL(o).hostname); } catch (_) {} });
+  return "https://player.twitch.tv/?channel=" + encodeURIComponent(twCh()) + [...new Set(hosts.filter(Boolean))].map(h => "&parent=" + encodeURIComponent(h)).join("") + "&autoplay=" + (autoplay ? "true" : "false");
 }
 async function liveCheck() {
   const box = $("livest"), pl = $("livepl"); if (!box || !pl) return;
-  /* Μνήμη 15 λεπτών: ρωτάμε το YouTube το πολύ μία φορά ανά 15 λεπτά σε κάθε συσκευή */
-  const KEY = "mm-livecheck", TTL = 15 * 60 * 1000;
+  /* Μνήμη 15 λεπτών: ρωτάμε το Twitch το πολύ μία φορά ανά 15 λεπτά σε κάθε συσκευή */
+  if (!twCh()) { box.textContent = lsT("noch"); return; }
+  const KEY = "mm-twcheck-" + twCh(), TTL = 15 * 60 * 1000;
   let info = null;
   try { const c = JSON.parse(localStorage.getItem(KEY) || "null"); if (c && c.info && Date.now() - c.t < TTL) { info = c.info; if (info.start) info.start = new Date(info.start); } } catch (_) {}
   if (!info) {
@@ -1763,17 +1804,17 @@ async function liveCheck() {
     if (info.state !== "unknown") { try { localStorage.setItem(KEY, JSON.stringify({ t: Date.now(), info })); } catch (_) {} }
   }
   if ($("livest") !== box) return;   /* ο χρήστης έφυγε από τη σελίδα */
-  const frame = src => `<iframe class="vid" style="aspect-ratio:16/9;border:0;width:100%" src="${src}" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe>`;
+  const frame = src => `<iframe class="vid" style="aspect-ratio:16/9;border:0;width:100%" src="${src}" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>`;
   if (info.state === "live") {
     box.textContent = lsT("live");
-    pl.innerHTML = frame(info.id ? "https://www.youtube.com/embed/" + info.id + "?autoplay=1" : "https://www.youtube.com/embed/live_stream?channel=" + YT_CH);
+    pl.innerHTML = frame(twSrc(true));
   } else if (info.state === "upcoming") {
     box.innerHTML = esc(lsT("next")) + `<br><span style="color:#c9353e">${esc(liveFmt(info.start))}</span>` + (info.title ? `<br><small style="font-weight:400">${esc(info.title)}</small>` : "");
   } else if (info.state === "none") {
     box.textContent = lsT("none");
   } else {
     box.innerHTML = esc(lsT("unk")) + (LIVE_ERR ? `<br><small style="font-weight:400;word-break:break-all;color:#666">${esc(LIVE_ERR)}</small>` : "");
-    pl.innerHTML = frame("https://www.youtube.com/embed/live_stream?channel=" + YT_CH);
+    pl.innerHTML = frame(twSrc(false));
   }
 }
 /* Κάθε live που τελειώνει γίνεται αυτόματα νέα εκδήλωση (με αύξοντα αριθμό) */
