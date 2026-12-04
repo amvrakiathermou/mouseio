@@ -1924,9 +1924,9 @@ async function liveCheck(known) {
   }
   const mode = FB_URL ? camNow.mode : "twitch";
   box.hidden = true;
-  pl.innerHTML = `<div style="display:flex;flex-wrap:wrap;gap:12px;align-items:flex-start">
-    <div id="twbox" style="flex:1 1 300px;min-width:0"></div>
-    <button id="twref" type="button" style="flex:0 0 auto;margin:0 auto;max-width:220px;padding:8px 12px;border:1px solid #f0555e;border-radius:8px;background:#58595b;color:#fff;font:500 .8rem/1.3 system-ui,sans-serif;text-align:center;cursor:pointer">↻ ${esc(lsT("refresh"))}</button>
+  pl.innerHTML = `<div style="display:flex;flex-direction:column;gap:10px;align-items:stretch">
+    <div id="twbox" style="width:100%;min-width:0"></div>
+    <button id="twref" type="button" style="flex:0 0 auto;margin:0 auto;max-width:280px;padding:8px 12px;border:1px solid #f0555e;border-radius:8px;background:#58595b;color:#fff;font:500 .8rem/1.3 system-ui,sans-serif;text-align:center;cursor:pointer">↻ ${esc(lsT("refresh"))}</button>
   </div>`;
   $("twref").onclick = () => liveCheck();
   camWatch(box);
