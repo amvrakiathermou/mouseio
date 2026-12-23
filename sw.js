@@ -1,5 +1,5 @@
 /* Αποθηκάριος: σερβίρει αρχεία από τη μνήμη του tablet όταν δεν υπάρχει ίντερνετ */
-const SHELL = "shell-v7";   // άλλαξε v2, v3… όταν αλλάζεις index.html / sw.js
+const SHELL = "shell-v8";   // άλλαξε v2, v3… όταν αλλάζεις index.html / sw.js
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "data.json"];
 
 self.addEventListener("install", e => {
