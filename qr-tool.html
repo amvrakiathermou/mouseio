@@ -28,6 +28,7 @@ button:disabled{opacity:.4}
     <label for="custom">Διεύθυνση (link)</label>
     <input id="custom" type="url" placeholder="https://…">
   </div>
+  <label><input id="cap" type="checkbox" checked style="width:auto"> Με την ένδειξη «Scan for translation»</label>
   <div id="out" hidden>
     <img id="qr" alt="QR">
     <p id="url"></p>
@@ -2346,10 +2347,9 @@ const add = (value, text, file) => { const o = new Option(text, value); o.datase
 add(BASE + "?v=1", "Η web εφαρμογή (αρχική)", "qr-web");
 add("", "Άλλη διεύθυνση…", "qr-link");
 /* η λίστα των banners διαβάζεται από την εφαρμογή */
-fetch("index.html", {cache: "no-store"}).then(r => r.text()).then(txt => {
-  const m = /^const BANNERS = (\{.*\});\s*$/m.exec(txt); if (!m) return;
-  Object.entries(JSON.parse(m[1])).forEach(([id, b], i) =>
-    add(BASE + "?v=1&b=" + encodeURIComponent(id), "Banner " + (i + 1) + ": " + (b.title.el || id), "qr-" + id));
+fetch("banners/banners.json", {cache: "no-store"}).then(r => r.json()).then(all => {
+  Object.entries(all).forEach(([id, b]) =>
+    add(BASE + "?v=1&b=" + encodeURIComponent(id), "Banner " + (b.n || "εισαγωγικό") + ": " + (b.title.el || id), "qr-" + id));
 }).catch(() => {});
 function make() {
   const o = $("what").selectedOptions[0];
@@ -2360,8 +2360,9 @@ function make() {
     const q = qrcode(0, "Q"); q.addData(unescape(encodeURIComponent(url))); q.make();
     const n = q.getModuleCount(), s = n + 8; let d = "";
     for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) d += "M" + (x + 4) + " " + (y + 4) + "h1v1h-1z";
-    matrix = {q, n};
-    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ' + s + " " + s + '" width="1000" height="1000" shape-rendering="crispEdges"><rect width="' + s + '" height="' + s + '" fill="#fff"/><path d="' + d + '" fill="#000"/></svg>';
+    const top = $("cap").checked ? 5 : 0;
+    matrix = {q, n, top};
+    svg = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 ' + (-top) + " " + s + " " + (s + top) + '" width="1000" height="' + Math.round(1000 * (s + top) / s) + '" shape-rendering="crispEdges"><rect y="' + (-top) + '" width="' + s + '" height="' + (s + top) + '" fill="#fff"/>' + (top ? '<text x="' + s / 2 + '" y="0" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="bold" font-size="3.4" textLength="' + (n + 2) + '" lengthAdjust="spacingAndGlyphs">Scan for translation</text>' : "") + '<path d="' + d + '" fill="#000"/></svg>';
     $("qr").src = "data:image/svg+xml," + encodeURIComponent(svg);
     $("url").textContent = url;
   } catch (_) { ok = false; }
@@ -2372,14 +2373,15 @@ function save(blob, file) {
   document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 $("png").onclick = () => {
-  const {q, n} = matrix, k = Math.ceil(2000 / (n + 8)), c = document.createElement("canvas");
-  c.width = c.height = k * (n + 8);
+  const {q, n, top} = matrix, k = Math.ceil(2000 / (n + 8)), c = document.createElement("canvas");
+  c.width = k * (n + 8); c.height = k * (n + 8 + top);
   const g = c.getContext("2d"); g.fillStyle = "#fff"; g.fillRect(0, 0, c.width, c.height); g.fillStyle = "#000";
-  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 4) * k, (y + 4) * k, k, k);
+  for (let y = 0; y < n; y++) for (let x = 0; x < n; x++) if (q.isDark(y, x)) g.fillRect((x + 4) * k, (y + 4 + top) * k, k, k);
+  if (top) { g.font = "bold " + 3.4 * k + "px Arial, Helvetica, sans-serif"; g.textAlign = "center"; g.fillText("Scan for translation", c.width / 2, top * k, (n + 2) * k); }
   c.toBlob(b => save(b, name + ".png"));
 };
 $("svg").onclick = () => save(new Blob([svg], {type: "image/svg+xml"}), name + ".svg");
-$("what").onchange = make; $("custom").oninput = make; make();
+$("cap").onchange = make; $("what").onchange = make; $("custom").oninput = make; make();
 </script>
 </body>
 </html>
